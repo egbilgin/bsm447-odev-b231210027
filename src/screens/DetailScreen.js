@@ -1,9 +1,10 @@
-/*İşlevi: Soru metnini ve şıkları gösterir.   
-BSM447_Donem_Odevi.pdf
-Şıkları karıştırır, tıklandığında doğru şıkkı yeşil, yanlış şıkkı kırmızı yapar.   
-BSM447_Donem_Odevi.pdf
-AsyncStorage ile soruyu "Tekrar Listesi"ne kaydeder veya çıkarır.
-*/
+/* ==========================================================================
+   BİLEŞEN: DetailScreen.js
+   AÇIKLAMA:
+   - Soru metnini ve karıştırılmış şıkları gösterir.
+   - Tıklandığında doğru şıkkı yeşil, yanlış şıkkı kırmızı yapar.
+   - AsyncStorage ile soruyu "Tekrar Listesi"ne kaydeder veya çıkarır.
+   ========================================================================== */
 import React, { useState, useEffect } from 'react';
 import {
   View,
