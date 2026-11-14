@@ -3,8 +3,10 @@
    AÇIKLAMA:
    - Soru metnini ve karıştırılmış şıkları gösterir.
    - Tıklandığında doğru şıkkı yeşil, yanlış şıkkı kırmızı yapar.
+   - Cevap verildikten sonra "Soruyu Tekrar Çöz" butonu ile şıkları yeniden karıştırır.
    - AsyncStorage ile soruyu "Tekrar Listesi"ne kaydeder veya çıkarır.
    ========================================================================== */
+
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -28,14 +30,17 @@ export default function DetailScreen({ route }) {
   const [isAnswered, setIsAnswered] = useState(false);
   const [isSaved, setIsSaved] = useState(false);
 
-  useEffect(() => {
-    // Şıkları birleştir ve karıştır
+  // Şıkları karıştıran yardımcı fonksiyon
+  const shuffleAnswers = () => {
     const allOptions = [
       ...questionItem.incorrect_answers,
       questionItem.correct_answer,
     ].sort(() => Math.random() - 0.5);
-
     setShuffledOptions(allOptions);
+  };
+
+  useEffect(() => {
+    shuffleAnswers();
     checkIfSaved();
   }, [questionItem]);
 
@@ -74,6 +79,13 @@ export default function DetailScreen({ route }) {
     if (isAnswered) return;
     setSelectedOption(option);
     setIsAnswered(true);
+  };
+
+  // Soruyu sıfırlayıp şıkları yeniden karıştırma
+  const handleRetryQuestion = () => {
+    setSelectedOption(null);
+    setIsAnswered(false);
+    shuffleAnswers();
   };
 
   const getOptionStyle = (option) => {
@@ -123,9 +135,15 @@ export default function DetailScreen({ route }) {
           <View style={styles.resultBanner}>
             <Text style={styles.resultText}>
               {selectedOption === questionItem.correct_answer
-                ? ' Tebrikler, Doğru Cevap!'
-                : ' Yanlış Cevap! Tekrar listesine ekleyerek pekiştirebilirsiniz.'}
+                ? '🎉 Tebrikler, Doğru Cevap!'
+                : '❌ Yanlış Cevap! Tekrar listesine ekleyebilir veya yeniden deneyebilirsiniz.'}
             </Text>
+
+            {selectedOption !== questionItem.correct_answer && (
+              <TouchableOpacity style={styles.retryBtn} onPress={handleRetryQuestion}>
+                <Text style={styles.retryBtnText}>↻ Soruyu Tekrar Çöz</Text>
+              </TouchableOpacity>
+            )}
           </View>
         )}
 
@@ -164,17 +182,28 @@ const styles = StyleSheet.create({
   highlightedOptionText: { color: '#ffffff', fontWeight: 'bold' },
   resultBanner: {
     backgroundColor: '#f1f3f5',
-    padding: 12,
-    borderRadius: 8,
+    padding: 14,
+    borderRadius: 10,
     marginTop: 6,
+    alignItems: 'center',
+    gap: 10,
   },
   resultText: { textAlign: 'center', fontSize: 14, fontWeight: '600', color: '#495057' },
+  retryBtn: {
+    backgroundColor: '#ffffff',
+    borderWidth: 1,
+    borderColor: '#ced4da',
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  retryBtnText: { color: '#212529', fontSize: 13, fontWeight: '600' },
   saveButton: {
     backgroundColor: '#339af0',
     padding: 15,
     borderRadius: 10,
     alignItems: 'center',
-    marginTop: 15,
+    marginTop: 8,
   },
   savedButtonState: { backgroundColor: '#868e96' },
   saveButtonText: { color: '#ffffff', fontSize: 15, fontWeight: 'bold' },
