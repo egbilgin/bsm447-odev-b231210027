@@ -1,9 +1,9 @@
 /* ==========================================================================
    BİLEŞEN: DetailScreen.js
    AÇIKLAMA:
-   - Soru metnini ve karıştırılmış şıkları gösterir.
+   - Soru metnini ve karıştırılmış şıkları (A, B, C, D etiketleriyle) gösterir.
    - Tıklandığında doğru şıkkı yeşil, yanlış şıkkı kırmızı yapar.
-   - Cevap verildikten sonra "Soruyu Tekrar Çöz" butonu ile şıkları yeniden karıştırır.
+   - Yanlış cevap verildiğinde "Soruyu Tekrar Çöz" butonu ile şıkları yeniden karıştırır.
    - AsyncStorage ile soruyu "Tekrar Listesi"ne kaydeder veya çıkarır.
    ========================================================================== */
 
@@ -21,6 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { decode } from 'html-entities';
 
 const STORAGE_KEY = '@tekrar_edecegim_sorular';
+const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
 export default function DetailScreen({ route }) {
   const { questionItem } = route.params;
@@ -81,7 +82,7 @@ export default function DetailScreen({ route }) {
     setIsAnswered(true);
   };
 
-  // Soruyu sıfırlayıp şıkları yeniden karıştırma
+  // Yanlış cevap verildiğinde soruyu sıfırlayıp şıkları yeniden karıştırma
   const handleRetryQuestion = () => {
     setSelectedOption(null);
     setIsAnswered(false);
@@ -108,6 +109,14 @@ export default function DetailScreen({ route }) {
     return styles.optionText;
   };
 
+  const getOptionLetterStyle = (option) => {
+    if (!isAnswered) return styles.optionLetter;
+    if (option === questionItem.correct_answer || option === selectedOption) {
+      return [styles.optionLetter, styles.highlightedOptionText];
+    }
+    return styles.optionLetter;
+  };
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -126,7 +135,12 @@ export default function DetailScreen({ route }) {
               onPress={() => handleSelectOption(opt)}
               disabled={isAnswered}
             >
-              <Text style={getOptionTextStyle(opt)}>{decode(opt)}</Text>
+              <View style={styles.optionRow}>
+                <Text style={getOptionLetterStyle(opt)}>
+                  {OPTION_LETTERS[idx]})
+                </Text>
+                <Text style={getOptionTextStyle(opt)}>{decode(opt)}</Text>
+              </View>
             </TouchableOpacity>
           ))}
         </View>
@@ -175,10 +189,20 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     padding: 15,
   },
+  optionRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  optionLetter: {
+    fontSize: 15,
+    fontWeight: 'bold',
+    color: '#1c7ed6',
+  },
   correctOption: { backgroundColor: '#2b8a3e', borderColor: '#2b8a3e' },
   wrongOption: { backgroundColor: '#c92a2a', borderColor: '#c92a2a' },
   neutralOption: { opacity: 0.5 },
-  optionText: { fontSize: 15, color: '#343a40', fontWeight: '500' },
+  optionText: { flex: 1, fontSize: 15, color: '#343a40', fontWeight: '500' },
   highlightedOptionText: { color: '#ffffff', fontWeight: 'bold' },
   resultBanner: {
     backgroundColor: '#f1f3f5',
