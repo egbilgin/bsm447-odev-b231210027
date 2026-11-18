@@ -2,9 +2,10 @@
    BİLEŞEN: ListScreen.js
    AÇIKLAMA:
    Open Trivia DB API'sinden "Bilim ve Doğa" kategorisindeki soruları çeker ve listeler.
-   - Soru arama ve anlık filtreleme içerir.
+   - Soru arama ve zorluk derecesine göre (Tümü, Easy, Medium, Hard) anlık filtreleme içerir.
    - Ek Kural 8: Yapılan son 5 arama çip olarak gösterilir, tek tek silinebilir (✕)
      ve AsyncStorage'da kalıcı saklanır.
+   - Pull-to-Refresh (aşağı çekerek yenileme) ile yeni 30 soru çekilebilir.
    ========================================================================== */
 
 import React, { useState, useEffect } from 'react';
@@ -17,7 +18,8 @@ import {
   StyleSheet,
   ActivityIndicator,
   ScrollView,
-  SafeAreaView
+  SafeAreaView,
+  RefreshControl
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { decode } from 'html-entities';
@@ -25,27 +27,58 @@ import { decode } from 'html-entities';
 const API_URL = 'https://opentdb.com/api.php?amount=30&category=17';
 const SEARCH_HISTORY_KEY = '@son_aramalar_k11';
 
+const DIFFICULTY_OPTIONS = [
+  { key: 'all', label: 'Tümü' },
+  { key: 'easy', label: 'Easy' },
+  { key: 'medium', label: 'Medium' },
+  { key: 'hard', label: 'Hard' },
+];
+
 export default function ListScreen({ navigation }) {
   const [questions, setQuestions] = useState([]);
   const [filteredQuestions, setFilteredQuestions] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedDifficulty, setSelectedDifficulty] = useState('all');
   const [recentSearches, setRecentSearches] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
 
+  // Hem arama kelimesine hem zorluk derecesine göre ortak filtreleme
+  const applyFilters = (baseList, queryText, diffKey) => {
+    let result = baseList;
+
+    if (diffKey !== 'all') {
+      result = result.filter((item) => item.difficulty === diffKey);
+    }
+
+    if (queryText.trim()) {
+      result = result.filter((item) =>
+        decode(item.question).toLowerCase().includes(queryText.toLowerCase())
+      );
+    }
+
+    setFilteredQuestions(result);
+  };
+
   // Soruları API'den çeken fonksiyon
-  const fetchQuestions = async () => {
-    setLoading(true);
+  const fetchQuestions = async (isRefresh = false) => {
+    if (isRefresh) {
+      setRefreshing(true);
+    } else {
+      setLoading(true);
+    }
     setErrorMsg(null);
+
     try {
       const response = await fetch(API_URL);
       const data = await response.json();
 
       if (data.response_code === 5) {
-        setErrorMsg('İstek sınırı aşıldı. Lütfen birkaç saniye sonra tekrar deneyin.');
+        setErrorMsg('İstek sınırı aşıldı. Lütfen 5 saniye bekleyip tekrar deneyin.');
       } else if (data.results && data.results.length > 0) {
         setQuestions(data.results);
-        setFilteredQuestions(data.results);
+        applyFilters(data.results, searchQuery, selectedDifficulty);
       } else {
         setErrorMsg('Sorular yüklenemedi.');
       }
@@ -53,6 +86,7 @@ export default function ListScreen({ navigation }) {
       setErrorMsg('Bağlantı hatası! Lütfen internet bağlantınızı kontrol edin.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -73,17 +107,21 @@ export default function ListScreen({ navigation }) {
     loadRecentSearches();
   }, []);
 
-  // Anlık arama/süzme fonksiyonu
+  // Aşağı çekerek yenileme tetikleyicisi
+  const onRefresh = () => {
+    fetchQuestions(true);
+  };
+
+  // Arama kutusu değiştiğinde
   const handleSearch = (text) => {
     setSearchQuery(text);
-    if (!text.trim()) {
-      setFilteredQuestions(questions);
-      return;
-    }
-    const filtered = questions.filter((item) =>
-      decode(item.question).toLowerCase().includes(text.toLowerCase())
-    );
-    setFilteredQuestions(filtered);
+    applyFilters(questions, text, selectedDifficulty);
+  };
+
+  // Zorluk filtresi seçildiğinde
+  const handleDifficultySelect = (diffKey) => {
+    setSelectedDifficulty(diffKey);
+    applyFilters(questions, searchQuery, diffKey);
   };
 
   // Ek Kural 8: Yapılan aramayı son 5 aramaya ekleyip AsyncStorage'a yazma
@@ -118,13 +156,13 @@ export default function ListScreen({ navigation }) {
   // Çipe basıldığında o aramayı çalıştırma
   const handleChipPress = (term) => {
     setSearchQuery(term);
-    handleSearch(term);
+    applyFilters(questions, term, selectedDifficulty);
   };
 
   // Arama kutusunu temizleme butonu
   const handleClearSearch = () => {
     setSearchQuery('');
-    setFilteredQuestions(questions);
+    applyFilters(questions, '', selectedDifficulty);
   };
 
   const getDifficultyColor = (diff) => {
@@ -163,7 +201,7 @@ export default function ListScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.container}>
-      {/* Üst Arama Kutusu */}
+      {/* Üst Arama ve Filtre Alanı */}
       <View style={styles.header}>
         <View style={styles.searchBoxContainer}>
           <TextInput
@@ -181,6 +219,24 @@ export default function ListScreen({ navigation }) {
           )}
         </View>
 
+        {/* Zorluk Derecesi Filtre Butonları */}
+        <View style={styles.filterRow}>
+          {DIFFICULTY_OPTIONS.map((opt) => {
+            const isActive = selectedDifficulty === opt.key;
+            return (
+              <TouchableOpacity
+                key={opt.key}
+                style={[styles.filterBtn, isActive && styles.filterBtnActive]}
+                onPress={() => handleDifficultySelect(opt.key)}
+              >
+                <Text style={[styles.filterBtnText, isActive && styles.filterBtnTextActive]}>
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         {/* Ek Kural 8: Son 5 Arama Çipleri (Silme '✕' Butonlu) */}
         {recentSearches.length > 0 && (
           <View style={styles.recentSection}>
@@ -192,7 +248,6 @@ export default function ListScreen({ navigation }) {
             >
               {recentSearches.map((term, index) => (
                 <View key={index} style={styles.chipContainer}>
-                  {/* Kelimeye basınca arama kutusuna yazar */}
                   <TouchableOpacity
                     style={styles.chipTextWrapper}
                     onPress={() => handleChipPress(term)}
@@ -200,7 +255,6 @@ export default function ListScreen({ navigation }) {
                     <Text style={styles.chipText}>{term}</Text>
                   </TouchableOpacity>
 
-                  {/* Minik ✕ butonuna basınca geçmişten siler */}
                   <TouchableOpacity
                     style={styles.chipDeleteBtn}
                     onPress={() => removeRecentSearch(term)}
@@ -216,7 +270,7 @@ export default function ListScreen({ navigation }) {
 
         {!loading && !errorMsg && (
           <Text style={styles.countText}>
-            {filteredQuestions.length} soru listeleniyor
+            {filteredQuestions.length} soru listeleniyor (Yenilemek için aşağı çekin)
           </Text>
         )}
       </View>
@@ -230,7 +284,7 @@ export default function ListScreen({ navigation }) {
       ) : errorMsg ? (
         <View style={styles.centerContainer}>
           <Text style={styles.errorText}>{errorMsg}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={fetchQuestions}>
+          <TouchableOpacity style={styles.retryButton} onPress={() => fetchQuestions(false)}>
             <Text style={styles.retryButtonText}>Tekrar Dene</Text>
           </TouchableOpacity>
         </View>
@@ -240,6 +294,14 @@ export default function ListScreen({ navigation }) {
           keyExtractor={(item) => item.question}
           renderItem={renderItem}
           contentContainerStyle={styles.listContent}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={['#228be6']}
+              tintColor="#228be6"
+            />
+          }
           ListEmptyComponent={
             <View style={styles.centerContainer}>
               <Text style={styles.emptyText}>Aradığınız kriterde soru bulunamadı.</Text>
@@ -279,6 +341,32 @@ const styles = StyleSheet.create({
     color: '#868e96',
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  filterRow: {
+    flexDirection: 'row',
+    gap: 8,
+    marginTop: 10,
+  },
+  filterBtn: {
+    flex: 1,
+    paddingVertical: 7,
+    borderRadius: 8,
+    backgroundColor: '#f1f3f5',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#dee2e6',
+  },
+  filterBtnActive: {
+    backgroundColor: '#228be6',
+    borderColor: '#228be6',
+  },
+  filterBtnText: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#495057',
+  },
+  filterBtnTextActive: {
+    color: '#ffffff',
   },
   recentSection: { marginTop: 10 },
   recentTitle: { fontSize: 12, color: '#868e96', marginBottom: 6, fontWeight: '600' },
