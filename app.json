@@ -1,15 +1,17 @@
 {
   "expo": {
-    "name": "bsm447-odev-b231210027",
+    "name": "Bilim & Doğa Bilgi Yarışması",
     "slug": "bsm447-odev-b231210027",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.b231210027.bilimyarismasi"
     },
     "android": {
+      "package": "com.b231210027.bilimyarismasi",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
