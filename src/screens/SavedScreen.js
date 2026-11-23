@@ -4,6 +4,7 @@
    Kullanıcının "Tekrar Listem"e eklediği soruları AsyncStorage üzerinden okur ve listeler.
    - DetailScreen ile aynı anahtarı (@tekrar_edecegim_sorular) kullanır.
    - Ekran her odaklandığında (useFocusEffect) güncel listeyi yükler.
+   - Kartların sol kenarında zorluk derecesine göre renk şeridi gösterir.
    - Toplam kayıtlı soru sayacını ve onay uyarılı "Listeyi Temizle" butonunu içerir.
    ========================================================================== */
 
@@ -80,7 +81,7 @@ export default function SavedScreen({ navigation }) {
     );
   };
 
-  // Zorluk derecesine göre rozet rengi
+  // Zorluk derecesine göre renk belirleme
   const getDifficultyColor = (diff) => {
     switch (diff) {
       case 'easy':
@@ -94,35 +95,34 @@ export default function SavedScreen({ navigation }) {
     }
   };
 
-  const renderItem = ({ item }) => (
-    <TouchableOpacity
-      style={styles.card}
-      activeOpacity={0.7}
-      onPress={() => navigation.navigate('Detail', { questionItem: item })}
-    >
-      <View style={styles.cardHeader}>
-        <View
-          style={[
-            styles.badge,
-            { backgroundColor: getDifficultyColor(item.difficulty) },
-          ]}
-        >
-          <Text style={styles.badgeText}>{item.difficulty.toUpperCase()}</Text>
+  const renderItem = ({ item }) => {
+    const diffColor = getDifficultyColor(item.difficulty);
+
+    return (
+      <TouchableOpacity
+        style={[styles.card, { borderLeftColor: diffColor }]}
+        activeOpacity={0.7}
+        onPress={() => navigation.navigate('Detail', { questionItem: item })}
+      >
+        <View style={styles.cardHeader}>
+          <View style={[styles.badge, { backgroundColor: diffColor }]}>
+            <Text style={styles.badgeText}>{item.difficulty.toUpperCase()}</Text>
+          </View>
+
+          <TouchableOpacity
+            style={styles.removeBtn}
+            onPress={() => removeSingleQuestion(item.question)}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Text style={styles.removeBtnText}>✕</Text>
+          </TouchableOpacity>
         </View>
 
-        <TouchableOpacity
-          style={styles.removeBtn}
-          onPress={() => removeSingleQuestion(item.question)}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <Text style={styles.removeBtnText}>✕</Text>
-        </TouchableOpacity>
-      </View>
-
-      <Text style={styles.questionText}>{decode(item.question)}</Text>
-      <Text style={styles.tapHint}>Tekrar çözmek için dokunun →</Text>
-    </TouchableOpacity>
-  );
+        <Text style={styles.questionText}>{decode(item.question)}</Text>
+        <Text style={styles.tapHint}>Tekrar çözmek için dokunun →</Text>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container}>
@@ -209,6 +209,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#ffffff',
     padding: 16,
     borderRadius: 12,
+    borderLeftWidth: 5,
     elevation: 2,
     shadowColor: '#000',
     shadowOpacity: 0.05,
