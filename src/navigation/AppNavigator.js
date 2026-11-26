@@ -7,21 +7,16 @@
    2. "Detay (Soru Çözümü)" ekranı ise bu sekmelerin üzerinde tam sayfa (Stack) olarak açılır.
    ========================================================================== */
 
-// React ve Navigasyon için gerekli kütüphanelerin içe aktarılması
 import React from 'react';
-// NavigationContainer: Tüm navigasyon durumunu (state) yöneten en dış kapsayıcıdır. Uygulamada tek bir yerde kullanılır.
 import { NavigationContainer } from '@react-navigation/native';
-// createNativeStackNavigator: Ekranları üst üste açılan bir yığın (stack) şeklinde yönetir (push/pop mantığı).
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-// createBottomTabNavigator: Ekranın en altına sekme çubuğu (tab bar) yerleştiren navigasyon türüdür.
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 
-// Geliştirdiğimiz 3 ana ekran bileşeninin içeri aktarılması
 import ListScreen from '../screens/ListScreen';
 import DetailScreen from '../screens/DetailScreen';
 import SavedScreen from '../screens/SavedScreen';
 
-// Navigasyon nesnelerinin üretilmesi (Her ikisi de Navigator ve Screen bileşenleri sağlar)
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
 
@@ -32,29 +27,42 @@ const Stack = createNativeStackNavigator();
 function HomeTabs() {
   return (
     <Tab.Navigator
-      screenOptions={{
-        // Üst başlık çubuğunun (header) arka plan rengi
+      screenOptions={({ route }) => ({
         headerStyle: { backgroundColor: '#ffffff' },
-        // Başlık metninin rengi
         headerTintColor: '#212529',
-        // Seçili (aktif) sekmenin ikon/yazı rengi
+        headerTitleStyle: { fontWeight: 'bold', fontSize: 17 },
         tabBarActiveTintColor: '#228be6',
-        // Seçili olmayan (pasif) sekmenin rengi
         tabBarInactiveTintColor: '#868e96',
-      }}
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName;
+
+          if (route.name === 'QuestionList') {
+            iconName = focused ? 'list-circle' : 'list-circle-outline';
+          } else if (route.name === 'SavedQuestions') {
+            iconName = focused ? 'bookmark' : 'bookmark-outline';
+          }
+
+          return <Ionicons name={iconName} size={size} color={color} />;
+        },
+      })}
     >
-      {/* 1. Sekme: API'den çekilen soruların listelendiği ana ekran */}
       <Tab.Screen
         name="QuestionList"
         component={ListScreen}
-        options={{ title: 'Sorular' }} // Kullanıcının gördüğü sekme başlığı
+        options={{
+          title: 'Bilim & Doğa Soruları',
+          tabBarLabel: 'Sorular',
+        }}
       />
 
-      {/* 2. Sekme: AsyncStorage'a kaydedilen "Tekrar Edeceğim Sorular" ekranı */}
       <Tab.Screen
         name="SavedQuestions"
         component={SavedScreen}
-        options={{ title: 'Tekrar Listem' }}
+        options={{
+          title: 'Tekrar Listem',
+          tabBarLabel: 'Tekrar Listem',
+        }}
       />
     </Tab.Navigator>
   );
@@ -66,35 +74,27 @@ function HomeTabs() {
    -------------------------------------------------------------------------- */
 export default function AppNavigator() {
   return (
-    // Tüm navigasyon yapısını saran zorunlu kök bileşen
     <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
           headerStyle: { backgroundColor: '#ffffff' },
           headerTintColor: '#212529',
+          headerTitleStyle: { fontWeight: 'bold', fontSize: 17 },
         }}
       >
-        {/*
-          İç İçe Navigasyon (Nested Navigation):
-          Alt sekmeler (HomeTabs) Stack'in ilk ekranı olarak tanımlanır.
-          headerShown: false verilme sebebi, HomeTabs'in zaten kendi üst başlığı olmasıdır.
-          Böylece ekranda çift başlık çubuğu görünmesi engellenir.
-        */}
         <Stack.Screen
           name="MainTabs"
           component={HomeTabs}
           options={{ headerShown: false }}
         />
 
-        {/*
-          Detay Ekranı:
-          Bir soruya tıklandığında alt sekmelerin üzerini tamamen kaplayarak açılır.
-          Stack içinde olduğu için sol üstte otomatik olarak "Geri" butonu oluşur.
-        */}
         <Stack.Screen
           name="Detail"
           component={DetailScreen}
-          options={{ title: 'Soru Çözümü' }}
+          options={{
+            title: 'Soru Çözümü',
+            headerBackTitle: 'Geri',
+          }}
         />
       </Stack.Navigator>
     </NavigationContainer>
