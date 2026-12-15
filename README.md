@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-=======
-
->>>>>>> 0a86625 (EAS build yapilandirmasi, APK ve video baglantilari eklendi)
 # BSM447 Mobil Uygulama Geliştirme Dönem Ödevi
 
 Bu proje, Sakarya Üniversitesi BSM447 Mobil Uygulama Geliştirme dersi kapsamında React Native ve Expo kullanılarak geliştirilmiştir.
@@ -38,10 +34,10 @@ Uygulama şartnameye uygun olarak React Navigation (Bottom Tab + Native Stack) m
 
 | Sorular Ekranı (Liste) | Soru Çözümü (Detay) | Tekrar Listem (Kaydedilenler) |
 | :---: | :---: | :---: |
-| ![Sorular](screenshots/screenshot_list.PNG) | ![Detay](screenshots/screenshot_detail.PNG) | ![Kaydedilenler](screenshots/screenshot_saved.PNG) |
+| ![Sorular](screenshots/screenshot_list.jpeg) | ![Detay](screenshots/screenshot_detail.jpeg) | ![Kaydedilenler](screenshots/screenshot_saved.jpeg) |
 
 ## 🔗 İndirme ve Tanıtım Bağlantıları
-* **Önizleme APK İndirme Bağlantısı:** [APK İndir (EAS Build Preview)](BURAYA_EAS_APK_LINKINI_YAPISTIRIN)
+* **Önizleme APK İndirme Bağlantısı:** [APK İndir (EAS Build Preview)](https://expo.dev/accounts/jazzrabbit/projects/bsm447-odev-b231210027/builds/0d14bd99-15c6-419e-80b9-8826a2ea6c8d)
 * **Uygulama Tanıtım Videosu (Maks. 1 Dakika):** [Uygulama Tanıtım Videosu (YouTube)](https://youtube.com/shorts/gmkX9TzWjss?feature=share)
 
 ## 🛠️ Kurulum ve Yerel Çalıştırma
