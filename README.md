@@ -1,3 +1,7 @@
+<<<<<<< HEAD
+=======
+
+>>>>>>> 0a86625 (EAS build yapilandirmasi, APK ve video baglantilari eklendi)
 # BSM447 Mobil Uygulama Geliştirme Dönem Ödevi
 
 Bu proje, Sakarya Üniversitesi BSM447 Mobil Uygulama Geliştirme dersi kapsamında React Native ve Expo kullanılarak geliştirilmiştir.
