@@ -38,7 +38,7 @@ Uygulama şartnameye uygun olarak React Navigation (Bottom Tab + Native Stack) m
 
 ## 🔗 İndirme ve Tanıtım Bağlantıları
 * **Önizleme APK İndirme Bağlantısı:** [APK İndir (EAS Build Preview)](BURAYA_EAS_APK_LINKINI_YAPISTIRIN)
-* **Uygulama Tanıtım Videosu (Maks. 1 Dakika):** [Uygulama Tanıtım Videosu (YouTube)](BURAYA_YOUTUBE_LINKINI_YAPISTIRIN)
+* **Uygulama Tanıtım Videosu (Maks. 1 Dakika):** [Uygulama Tanıtım Videosu (YouTube)](https://youtube.com/shorts/gmkX9TzWjss?feature=share)
 
 ## 🛠️ Kurulum ve Yerel Çalıştırma
 Projeyi yerel ortamınızda çalıştırmak için:
